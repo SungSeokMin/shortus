@@ -25,7 +25,7 @@ interface StudioShellProps {
 export function StudioShell({ balance, activeNav, children }: StudioShellProps) {
   return (
     <div className="flex min-h-screen">
-      <aside className="flex w-60 shrink-0 flex-col bg-sidebar px-4 py-5 text-sidebar-ink">
+      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col overflow-y-auto bg-sidebar px-4 py-5 text-sidebar-ink">
         <div>
           <p className="text-lg font-extrabold text-white">
             Short<span className="text-brand">Us</span>
@@ -62,7 +62,7 @@ function CreditSummary({ balance }: { balance: CreditBalance }) {
   const ratio = total > 0 ? Math.round((remaining / total) * 100) : 0
 
   return (
-    <section aria-label="크레딧" className="mt-auto rounded-card border border-sidebar-line p-3">
+    <section aria-label="크레딧" className="mt-6 rounded-card border border-sidebar-line p-3">
       <p className="text-xs text-ink-subtle">크레딧</p>
       <p className="mt-1 text-sm font-bold text-white">{remaining} 남음</p>
       <div className="mt-2 h-1 overflow-hidden rounded-full bg-sidebar-line">
