@@ -4,7 +4,12 @@ import { cn } from '@/utils/cn'
 
 const SCORES = [1, 2, 3, 4, 5] as const
 
-export function RatingCard({ refundCredits }: { refundCredits: number }) {
+interface RatingCardProps {
+  refundCredits: number
+  onRate: (score: number) => void
+}
+
+export function RatingCard({ refundCredits, onRate }: RatingCardProps) {
   const [score, setScore] = useState<number | null>(null)
 
   return (
@@ -22,7 +27,10 @@ export function RatingCard({ refundCredits }: { refundCredits: number }) {
             key={value}
             type="button"
             aria-pressed={score === value}
-            onClick={() => setScore(value)}
+            onClick={() => {
+              setScore(value)
+              onRate(value)
+            }}
             className={cn(
               'h-11 rounded-xl border text-sm font-semibold transition-colors',
               score === value

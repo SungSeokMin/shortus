@@ -18,7 +18,7 @@ interface ResultScreenProps {
   onEnterBilling: (entry: UpsellEntry) => void
 }
 
-const REFINE_ACTIONS = ['디자인 변경', '대본 변경', '이전 버전', '고급 에디터'] as const
+const REFINE_ACTIONS = ['사진·영상 바꾸기', '디자인 변경', '대본 변경', '이전 버전'] as const
 
 export function ResultScreen({
   config,
@@ -66,17 +66,13 @@ export function ResultScreen({
           />
         )}
 
-        <RatingCard refundCredits={video.chargedCredits} />
+        <RatingCard refundCredits={video.chargedCredits} onRate={upsell.rate} />
 
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink-muted">다듬기</h3>
           <div className="grid grid-cols-2 gap-2">
             {REFINE_ACTIONS.map((label) => (
-              <Button
-                key={label}
-                intent="secondary"
-                onClick={() => upsell.notify(`'${label}'은 프로토타입 범위 밖이에요`)}
-              >
+              <Button key={label} intent="secondary" onClick={() => upsell.refine(label)}>
                 {label}
               </Button>
             ))}

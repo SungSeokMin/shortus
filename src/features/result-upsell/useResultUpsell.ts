@@ -67,11 +67,19 @@ export function useResultUpsell({ config, video, plans, onEnterBilling }: UseRes
 
   const closeDownloadChoice = useCallback(() => setDownloadChoiceOpen(false), [])
 
+  const rate = (score: number) => track({ name: 'rating_submitted', score })
+
+  const refine = (action: string) => {
+    track({ name: 'refine_clicked', action })
+    toast.show(`'${action}'은 프로토타입 범위 밖이에요`)
+  }
+
   return {
     upsellPlan,
     videosPerMonth,
     toastMessage: toast.message,
-    notify: toast.show,
+    rate,
+    refine,
     requestDownload,
     channelModal: { open: channelModalOpen, close: closeChannelModal },
     peek: {
