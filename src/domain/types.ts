@@ -53,6 +53,14 @@ export interface UpsellEntry {
   recommendedPlan: PlanId
 }
 
+/** 긴 영상(유튜브 링크)으로 만들 때의 원본. 크레딧은 원본 길이로 정해지고 분석할 때 차감된다. */
+export interface VideoSource {
+  title: string
+  channel: string
+  durationSec: number
+  analysisCredits: number
+}
+
 /** 쇼츠를 만들 원본(기사 링크 등)과 생성 전 크레딧 안내 */
 export interface CreateSource {
   url: string

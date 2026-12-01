@@ -1,4 +1,4 @@
-import type { CreateSource, GeneratedVideo } from '@/domain/types'
+import type { CreateSource, GeneratedVideo, VideoSource } from '@/domain/types'
 
 /** 2026-12-01 쇼더스에서 실제로 만든 쇼츠의 메타데이터를 옮겨 왔다. */
 export const GENERATED_VIDEO: GeneratedVideo = {
@@ -23,4 +23,12 @@ export const CREATE_SOURCE: CreateSource = {
   recommendedMediaCount: 4,
   estimatedCredits: 7,
   maxCredits: 9,
+}
+
+/** 소재 찾기 › 영상에서 고른 13분짜리 유튜브 영상. 분석에 45크레딧이 들었다. */
+export const VIDEO_SOURCE: VideoSource = {
+  title: '11월 28일(토) 최강 vs 두산 | 2026 곰들의 모임 두파민 매치 H/L [베어스티비]',
+  channel: 'BEARS TV',
+  durationSec: 13 * 60 + 29,
+  analysisCredits: 45,
 }

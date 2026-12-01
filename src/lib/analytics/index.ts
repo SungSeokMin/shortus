@@ -3,6 +3,7 @@ export type {
   AnalyticsEvent,
   CreateMode,
   ExperimentContext,
+  StartTrigger,
   TrackedEvent,
   UpsellPlacement,
 } from './events'

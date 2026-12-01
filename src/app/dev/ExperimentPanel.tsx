@@ -11,20 +11,22 @@ interface ExperimentControl<V extends string> {
   onChange: (value: V) => void
 }
 
-interface ExperimentPanelProps<A extends string, F extends string> {
+interface ExperimentPanelProps<A extends string, F extends string, M extends string> {
   upsell: ExperimentControl<A>
   flow: ExperimentControl<F>
+  manual: ExperimentControl<M>
   links: readonly { label: string; href: string }[]
   sink: MemorySink
 }
 
 /** 데모·검증용 패널: 변형 전환과 이벤트 로그를 화면에서 바로 확인한다. */
-export function ExperimentPanel<A extends string, F extends string>({
+export function ExperimentPanel<A extends string, F extends string, M extends string>({
   upsell,
   flow,
+  manual,
   links,
   sink,
-}: ExperimentPanelProps<A, F>) {
+}: ExperimentPanelProps<A, F, M>) {
   const events = useSyncExternalStore(sink.subscribe, sink.getSnapshot)
   const [open, setOpen] = useState(true)
 
@@ -43,6 +45,7 @@ export function ExperimentPanel<A extends string, F extends string>({
       {open && (
         <div className="space-y-4 border-t border-line px-4 py-3">
           <VariantPicker {...flow} />
+          <VariantPicker {...manual} />
           <VariantPicker {...upsell} />
 
           <div>
@@ -99,7 +102,7 @@ function VariantPicker<V extends string>({ title, experiment, value, onChange }:
 
 /** name·실험 배정·시각을 뺀 나머지 속성을 짧게 보여준다. */
 function describe(event: TrackedEvent): string {
-  const { name: _name, arm: _arm, flow: _flow, at: _at, ...props } = event
+  const { name: _name, arm: _arm, flow: _flow, manual: _manual, at: _at, ...props } = event
   return Object.entries(props)
     .map(([key, value]) => `${key}=${String(value)}`)
     .join(' ')
