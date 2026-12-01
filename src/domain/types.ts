@@ -52,3 +52,16 @@ export interface UpsellEntry {
   reason: UpsellReason
   recommendedPlan: PlanId
 }
+
+/** 쇼츠를 만들 원본(기사 링크 등)과 생성 전 크레딧 안내 */
+export interface CreateSource {
+  url: string
+  domain: string
+  title: string
+  /** 원본에서 가져온 사진 수 */
+  importedMediaCount: number
+  /** 화면을 꽉 채우는 데 필요한 사진 수 */
+  recommendedMediaCount: number
+  estimatedCredits: number
+  maxCredits: number
+}

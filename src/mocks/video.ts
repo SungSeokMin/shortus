@@ -1,4 +1,4 @@
-import type { GeneratedVideo } from '@/domain/types'
+import type { CreateSource, GeneratedVideo } from '@/domain/types'
 
 /** 2026-12-01 쇼더스에서 실제로 만든 쇼츠의 메타데이터를 옮겨 왔다. */
 export const GENERATED_VIDEO: GeneratedVideo = {
@@ -12,4 +12,15 @@ export const GENERATED_VIDEO: GeneratedVideo = {
   sourceDomain: 'n.news.naver.com',
   estimatedCredits: 7,
   chargedCredits: 9,
+}
+
+/** 홈의 '지금 뜨는 소재'에서 고른 기사 */
+export const CREATE_SOURCE: CreateSource = {
+  url: 'https://n.news.naver.com/article/092/0002447470',
+  domain: 'n.news.naver.com',
+  title: '"구글 AI가 달라졌다"… 제미나이 성능 도약 비결은',
+  importedMediaCount: 1,
+  recommendedMediaCount: 4,
+  estimatedCredits: 7,
+  maxCredits: 9,
 }
