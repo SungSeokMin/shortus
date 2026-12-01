@@ -1,17 +1,30 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Button, RadioCard } from '@/components/ui'
 import type { MemorySink, TrackedEvent } from '@/lib/analytics'
-import { ARM_LABEL, ARMS, type Arm } from '@/lib/experiment/arms'
+import type { ExperimentDefinition } from '@/lib/experiment/experiment'
 import { formatClock } from '@/utils/format'
 
-interface ExperimentPanelProps {
-  arm: Arm
-  onArmChange: (arm: Arm) => void
+interface ExperimentControl<V extends string> {
+  title: string
+  experiment: ExperimentDefinition<V>
+  value: V
+  onChange: (value: V) => void
+}
+
+interface ExperimentPanelProps<A extends string, F extends string> {
+  upsell: ExperimentControl<A>
+  flow: ExperimentControl<F>
+  links: readonly { label: string; href: string }[]
   sink: MemorySink
 }
 
 /** 데모·검증용 패널: 변형 전환과 이벤트 로그를 화면에서 바로 확인한다. */
-export function ExperimentPanel({ arm, onArmChange, sink }: ExperimentPanelProps) {
+export function ExperimentPanel<A extends string, F extends string>({
+  upsell,
+  flow,
+  links,
+  sink,
+}: ExperimentPanelProps<A, F>) {
   const events = useSyncExternalStore(sink.subscribe, sink.getSnapshot)
   const [open, setOpen] = useState(true)
 
@@ -29,23 +42,8 @@ export function ExperimentPanel({ arm, onArmChange, sink }: ExperimentPanelProps
 
       {open && (
         <div className="space-y-4 border-t border-line px-4 py-3">
-          <div>
-            <p className="mb-2 text-xs font-semibold text-ink-muted">변형</p>
-            <div className="flex flex-col gap-1.5">
-              {ARMS.map((value) => (
-                <RadioCard
-                  key={value}
-                  name="arm"
-                  value={value}
-                  checked={value === arm}
-                  onSelect={onArmChange}
-                  className="p-2.5 text-sm"
-                >
-                  {ARM_LABEL[value]}
-                </RadioCard>
-              ))}
-            </div>
-          </div>
+          <VariantPicker {...flow} />
+          <VariantPicker {...upsell} />
 
           <div>
             <p className="mb-2 text-xs font-semibold text-ink-muted">
@@ -64,18 +62,45 @@ export function ExperimentPanel({ arm, onArmChange, sink }: ExperimentPanelProps
             </ol>
           </div>
 
-          <a href="?view=ds" className="block text-xs font-semibold text-brand">
-            디자인 시스템 보기 →
-          </a>
+          <nav aria-label="바로가기" className="flex flex-wrap gap-x-3 gap-y-1">
+            {links.map((link) => (
+              <a key={link.href} href={link.href} className="text-xs font-semibold text-brand">
+                {link.label} →
+              </a>
+            ))}
+          </nav>
         </div>
       )}
     </aside>
   )
 }
 
-/** name·arm·at을 뺀 나머지 속성을 짧게 보여준다. */
+function VariantPicker<V extends string>({ title, experiment, value, onChange }: ExperimentControl<V>) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold text-ink-muted">{title}</p>
+      <div className="flex flex-col gap-1.5">
+        {experiment.variants.map((variant) => (
+          <RadioCard
+            key={variant}
+            name={experiment.key}
+            value={variant}
+            checked={variant === value}
+            onSelect={onChange}
+            className="p-2.5 text-sm"
+          >
+            {experiment.labels[variant]}
+          </RadioCard>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** name·실험 배정·시각을 뺀 나머지 속성을 짧게 보여준다. */
 function describe(event: TrackedEvent): string {
-  const { name: _name, arm: _arm, at: _at, ...props } = event
-  const entries = Object.entries(props)
-  return entries.length ? entries.map(([key, value]) => `${key}=${String(value)}`).join(' ') : ''
+  const { name: _name, arm: _arm, flow: _flow, at: _at, ...props } = event
+  return Object.entries(props)
+    .map(([key, value]) => `${key}=${String(value)}`)
+    .join(' ')
 }
