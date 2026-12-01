@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ARMS, UPSELL_EXPERIMENT, type Arm } from './arms'
 import { assignVariant, resolveVariant } from './experiment'
 import { AUTO_CREATE_EXPERIMENT } from './flows'
+import { MANUAL_CREATE_EXPERIMENT } from './manual'
 
 describe('resolveVariant', () => {
   it('URL에 유효한 값이 있으면 그 변형을 쓴다', () => {
@@ -50,6 +51,20 @@ describe('assignVariant', () => {
       if (assignVariant(AUTO_CREATE_EXPERIMENT, id) === 'skip_photo_step') skipAmongThem += 1
     }
     const ratio = skipAmongThem / controlInUpsell
+    expect(ratio).toBeGreaterThan(0.42)
+    expect(ratio).toBeLessThan(0.58)
+  })
+
+  it('만들기 흐름의 두 실험(자동 완성, 직접 편집)도 서로 엮이지 않는다', () => {
+    let controlInAuto = 0
+    let confirmAmongThem = 0
+    for (let i = 0; i < 6000; i += 1) {
+      const id = `visitor-${i}`
+      if (assignVariant(AUTO_CREATE_EXPERIMENT, id) !== 'control') continue
+      controlInAuto += 1
+      if (assignVariant(MANUAL_CREATE_EXPERIMENT, id) === 'confirm_first') confirmAmongThem += 1
+    }
+    const ratio = confirmAmongThem / controlInAuto
     expect(ratio).toBeGreaterThan(0.42)
     expect(ratio).toBeLessThan(0.58)
   })

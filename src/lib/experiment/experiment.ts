@@ -6,13 +6,22 @@ export interface ExperimentDefinition<V extends string> {
   labels: Record<V, string>
 }
 
-/** FNV-1a 32비트 해시로 문자열을 0..size-1 구간에 고르게 나눈다. */
+/**
+ * FNV-1a 32비트 해시로 문자열을 0..size-1 구간에 고르게 나눈다.
+ * FNV-1a의 맨 아래 비트는 글자들의 홀짝으로만 정해져서, 그대로 % 2를 하면 변형이 2개인 실험끼리
+ * 배정이 완전히 엮인다. 그래서 murmur3의 마무리 섞기(fmix32)로 모든 비트를 섞은 뒤 나눈다.
+ */
 export function hashToIndex(input: string, size: number): number {
   let hash = 0x811c9dc5
   for (let i = 0; i < input.length; i += 1) {
     hash ^= input.charCodeAt(i)
     hash = Math.imul(hash, 0x01000193)
   }
+  hash ^= hash >>> 16
+  hash = Math.imul(hash, 0x85ebca6b)
+  hash ^= hash >>> 13
+  hash = Math.imul(hash, 0xc2b2ae35)
+  hash ^= hash >>> 16
   return (hash >>> 0) % size
 }
 
